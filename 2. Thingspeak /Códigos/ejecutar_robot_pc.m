@@ -1,12 +1,6 @@
 function estado = ejecutar_robot_pc(datosRobot, idCiclo, real, pythonExe, auto)
 % EJECUTAR_ROBOT_PC  Llama a robot_pick_place.py con los 7 valores de datosRobot y espera su resultado.
-% PROPUESTO, sin probar en Windows. Python no consulta ThingSpeak. Abre una consola para las confirmaciones.
-%   real = false (por omision): SIMULACION, no se conecta al robot. real = true: Pick and Place fisico supervisado.
-%   datosRobot = [] (con idCiclo = 0): solo verifica que el robot este detenido en HOME, sin mover nada.
-%   auto = true: sin confirmaciones por paso (modo robot_auto; exige limites y trayectorias autorizados en el .py).
-%   pythonExe: python del entorno con xarm-python-sdk, p. ej. 'C:\Users\USUARIO\lite6_env\Scripts\python.exe'.
-%     Si se omite: variable de entorno PICK_PLACE_PYTHON (setenv('PICK_PLACE_PYTHON', ruta)) o 'python'.
-%   robot_pick_place.py se busca en la carpeta de este archivo, y en la carpeta actual.
+
 if nargin < 3, real = false; end
 if nargin < 5, auto = false; end
 if nargin < 4 || isempty(pythonExe), pythonExe = getenv('PICK_PLACE_PYTHON'); end
