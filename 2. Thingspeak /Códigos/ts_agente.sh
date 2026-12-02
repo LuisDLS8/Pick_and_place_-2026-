@@ -1,16 +1,7 @@
 #!/bin/sh
 # ts_agente.sh - Agente de la Raspberry Pi para la comunicacion bidireccional (PRUEBA MANUAL por SSH, sin systemd).
 # Espera solicitudes de captura en el canal de control de ThingSpeak y ejecuta el ELF existente UNA vez por solicitud.
-# Uso:  sh ts_agente.sh [ruta_del_elf]       (por omision ~/MATLAB_ws/R2026a/prueba_thingspeak_pi.elf)
-# Archivos en ~/.thingspeak/ (fuera de Git; clave/ids nunca se imprimen):
-#   control_channel_id, control_read_key   (canal de control: ID numerico y Read API key)
-#   write_key                              (la usa ts_send.sh para el canal de resultados)
-#   ultima_solicitud (persistente), solicitud_actual, ultimo_resultado (los escribe/borra el agente y ts_send.sh)
-#   PARAR (si existe, no se aceptan nuevas capturas), agente.lock (flock: una sola instancia)
-# Reglas: al iniciar NO se ejecutan solicitudes que ya estaban en el canal; el id de la solicitud se guarda ANTES de
-# lanzar el ELF y NUNCA se repite; el exito se comprueba por entry_id y correspondencia con idSolicitud (no por el
-# codigo de salida del ELF, que es 1); cualquier error detiene el agente y requiere intervencion del operador.
-# Parada: "touch ~/.thingspeak/PARAR" o comando 0 en el canal. NO es un paro de emergencia fisico del robot.
+
 DIR="$HOME/.thingspeak"
 ELF="${1:-$HOME/MATLAB_ws/R2026a/prueba_thingspeak_pi.elf}"
 POLL="${TS_POLL:-5}"      # s entre lecturas (TS_POLL solo para pruebas)
