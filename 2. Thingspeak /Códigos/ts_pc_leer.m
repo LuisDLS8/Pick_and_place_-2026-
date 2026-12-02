@@ -1,6 +1,5 @@
 function e = ts_pc_leer(canal, rkey)
-% TS_PC_LEER  Ultima entrada del canal (feeds/last.json?status=true). [] si el canal esta vacio.
-% e.campos (1x8, vacio = NaN), e.entryId, e.creado (UTC), e.status (texto o '').
+% TS_PC_LEER  Ultima entrada del canal.
 r = webread(sprintf('https://api.thingspeak.com/channels/%d/feeds/last.json', canal), ...
     'api_key', rkey, 'status', 'true', weboptions('Timeout', 20));
 if ~isstruct(r) || ~isfield(r, 'entry_id')
