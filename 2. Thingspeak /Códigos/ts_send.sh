@@ -1,27 +1,17 @@
 #!/bin/sh
 # ts_send.sh - Publica UNA actualizacion en ThingSpeak (HTTP POST, 8 campos) desde la Raspberry Pi.
-# Uso:  sh ts_send.sh clase Xp Yp Ap Xh Yh Ah [idCiclo]    ("nan" o "-" omite ese campo)
-# F1 idCiclo: si se da el 8o argumento (hora UNIX del fin de la captura, <= 300 s de antiguedad) se usa ese;
-# si no, hora UNIX (date +%s) al iniciar. Los reintentos conservan el mismo idCiclo.
-# Clave: $HOME/.thingspeak/write_key (una linea, 16 caracteres, chmod 600). Nunca se imprime ni se sube a Git.
-# Solicitud activa (bidireccional): si existe $HOME/.thingspeak/solicitud_actual (lo crea ts_agente.sh) se envia
-# status=RQ=<idSolicitud> junto con los campos y se escribe (atomico) $HOME/.thingspeak/ultimo_resultado
-# ("OK <entry_id> <idCiclo> <RQ>" o "FALLO <codigo> <RQ>"). Si no existe, funciona como antes (sin status).
-# Una solicitud con mas de 40 s de antiguedad NO se publica (codigo 7).
-# Salida: "entry_id=<N> idCiclo=<ID>" solo si ThingSpeak devolvio entry_id > 0.
-# Codigos de salida: 0 ok | 2 argumentos | 3 clave | 4 reloj sin sincronizar o idCiclo fuera de rango | 5 red/curl | 6 ThingSpeak rechazo (entry_id 0) | 7 solicitud vencida
 DIR="$HOME/.thingspeak"
 KEYFILE="$DIR/write_key"
 LASTFILE="$DIR/last_publish"
 URL="https://api.thingspeak.com/update.json"
 RQFILE="$DIR/solicitud_actual"
 RESFILE="$DIR/ultimo_resultado"
-MIN_INT="${TS_MIN_INT:-16}"   # s entre publicaciones (limite gratuito: 15 s por canal); TS_MIN_INT solo para pruebas
+MIN_INT="${TS_MIN_INT:-16}"   # s entre publicaciones (limite: 15 s por canal);
 MAX_TRY=3      # intentos maximos
 VIG_RQ=40      # s maximos entre la solicitud y su publicacion
 RQ=""
 
-# Fin con codigo; si hay solicitud activa deja el resultado (escritura atomica)
+# Fin con codigo; si hay solicitud activa deja el resultado
 salir() {
   if [ -n "$RQ" ]; then
     printf '%s\n' "FALLO $1 $RQ" > "$RESFILE.tmp" && mv "$RESFILE.tmp" "$RESFILE"
