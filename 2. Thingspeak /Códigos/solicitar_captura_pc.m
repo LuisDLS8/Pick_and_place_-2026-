@@ -1,29 +1,7 @@
 function solicitar_captura_pc(modo, datosEsperados, maxCiclos)
 % SOLICITAR_CAPTURA_PC  Lado PC de la comunicacion bidireccional: publica solicitudes en el canal de control y
 % valida el resultado que publica la Raspberry Pi (agente ts_agente.sh + ELF). NO mueve el robot.
-% PROPUESTO: el modo 'ciclos' no se ha ejecutado. Requiere config/secrets.m con los dos canales.
-%   solicitar_captura_pc('nueva')       solicitud nueva; valida el resultado y lo compara con los datos de prueba
-%                                       del ELF prueba_thingspeak_pi (sin camara).
-%   solicitar_captura_pc('nueva', [])   igual, con vision real: no compara con coordenadas fijas y muestra la pareja.
-%   solicitar_captura_pc('repetir')     vuelve a publicar el ULTIMO idSolicitud: el agente debe rechazarlo.
-%   solicitar_captura_pc('antigua')     publica un id de hace 120 s: el agente debe rechazarlo.
-%   solicitar_captura_pc('detener')     comando 0: el agente detiene las nuevas capturas (NO es un paro de emergencia).
-%   solicitar_captura_pc('ciclos', [], N)  simula hasta N ciclos consecutivos (por omision hasta que se escriba q):
-%       solicitud -> resultado validado -> "robot SIMULADO" -> Enter -> siguiente solicitud. Una sola solicitud pendiente.
-%       Limites PROVISIONALES de la simulacion: captura <= 20 s al recibir, captura -> publicacion <= 10 s.
-%       SIN_PAR: no se reutilizan coordenadas; tras 3 capturas seguidas sin pareja se detiene (no significa "todo colocado").
-%       Cualquier error, resultado vencido o invalido detiene la simulacion. Deja datosRobot (1x7 o []) y
-%       historialCiclos ([idSolicitud idCiclo datosRobot]) en el workspace base.
-%   solicitar_captura_pc('robot_sim')   UNA captura con los limites estrictos de 'ciclos' y, si hay pareja, llama a
-%   solicitar_captura_pc('robot_real')  ejecutar_robot_pc (Python): simulacion sin movimientos / Pick and Place fisico
-%       supervisado. Un solo ciclo; ante SIN_PAR o error no hay movimiento ni segundo ciclo.
-%   solicitar_captura_pc('robot_auto')        ciclos Pick and Place SIN Enter hasta 3 SIN_PAR seguidos (el contador se reinicia con cada
-%   solicitar_captura_pc('robot_auto', [], N)  pareja valida); con N se limita a N solicitudes de captura. DESHABILITADO
-%       salvo setenv('PICK_PLACE_AUTO','AUTORIZADO'); ademas robot_pick_place.py exige limites de trabajo y trayectorias
-%       autorizados. Antes de cada captura verifica HOME; solo pide otra captura tras 'SECUENCIA_OK' (HOME verificado; no confirma la colocacion fisica). Se detiene ante
-%       cualquier error/cancelacion/resultado inesperado (sin regreso automatico a HOME, sin reintentos) o 3 SIN_PAR seguidos
-%       (no significa "todas colocadas"). Falta de progreso: si tras SECUENCIA_OK la siguiente captura trae la misma clase en la misma
-%       posicion (< 5 mm) se detiene SIN mover el robot. Cancelar: Ctrl+C, o crear %TEMP%\robot_parar.txt (se atiende al terminar el ciclo). Secuencia completada != pieza colocada: la inspecciona el operador. 'robot_auto_sim' = igual pero sin conectar ni mover el robot.
+
 if nargin < 1, modo = 'nueva'; end
 if nargin < 2, datosEsperados = [3, 217.4, 92.3, 48.5, 292.3, -202.2, 44.9]; end   % ELF de prueba (sin camara)
 if nargin < 3, maxCiclos = Inf; end
@@ -41,7 +19,7 @@ if strcmp(modo, 'ciclos') || strncmp(modo, 'robot_', 6)
     return
 end
 
-baseEntry = entradaBase(sec);                       % entrada actual del canal de resultados
+baseEntry = entradaBase(sec);
 switch modo
     case 'nueva',   id = ts_pc_nuevo_id(sec.ctrlID, sec.ctrlR);  cmd = 1;
     case 'repetir'
@@ -78,7 +56,7 @@ else
 end
 end
 
-% =====================================================================
+
 function ciclos(sec, maxCiclos, tEspera, tPausa, tolReloj, vigPubl, maxSinPar, modo)
     robot = strncmp(modo, 'robot_', 6);  auto = strncmp(modo, 'robot_auto', 10);
     fisico = any(strcmp(modo, {'robot_real', 'robot_auto'}));  okEsperado = 'SECUENCIA_OK';  if ~fisico, okEsperado = 'SIMULACION_OK'; end
@@ -142,12 +120,12 @@ function ciclos(sec, maxCiclos, tEspera, tPausa, tolReloj, vigPubl, maxSinPar, m
         end
         if robot
             estado = ejecutar_robot_pc(datosRobot, r.campos(1), fisico, [], auto);
-            if ~auto, break, end                                                    % supervisado: un solo ciclo
+            if ~auto, break, end 
             if ~strcmp(estado, okEsperado)
                 fprintf('ERROR: el ciclo no termino en SECUENCIA_OK (%s). Proceso detenido: sin regreso automatico a HOME ni reintentos.\n', estado);  break
             end
             ultima = datosRobot(1:3);
-            continue                                                                % HOME verificado: se puede pedir otra captura
+            continue                % HOME verificado: se puede pedir otra captura
         end
         fprintf('[SIMULADO] El robot tomaria la pieza, la colocaria en el hueco y regresaria a espera (sin movimiento fisico).\n');
         s = input('Enter = el robot termino y regreso a espera | q + Enter = terminar: ', 's');
@@ -158,7 +136,7 @@ function ciclos(sec, maxCiclos, tEspera, tPausa, tolReloj, vigPubl, maxSinPar, m
 end
 
 function baseEntry = entradaBase(sec)
-    r = ts_pc_leer(sec.visionID, sec.visionR);      % si falla, el error detiene el proceso (no se asume nada)
+    r = ts_pc_leer(sec.visionID, sec.visionR);      % si falla, el error detiene el proceso
     baseEntry = 0;
     if ~isempty(r), baseEntry = r.entryId; end
 end
