@@ -1,7 +1,7 @@
 function sec = ts_pc_secretos()
-% TS_PC_SECRETOS  Lee secrets.m (ignorado por Git) sin ejecutarlo ni imprimir claves.
+% TS_PC_SECRETOS  Lee secrets.m sin ejecutarlo ni imprimir claves.
 % Devuelve visionID/visionW/visionR (canal de resultados) y ctrlID/ctrlW/ctrlR (canal de control).
-% secrets.m: junto a este script (Descargas) o en ../config (repositorio: 03_codigo_final/config). No se mueve ni se copia.
+
 carpeta = fileparts(mfilename('fullpath'));
 cand = {fullfile(carpeta, 'secrets.m'), fullfile(carpeta, '..', 'config', 'secrets.m')};
 archivo = '';
