@@ -1,4 +1,4 @@
-% secrets.m - (sin claves reales).
+% secrets.m - (sin claves reales, para evitar el doxeo).
 % Primer canal ThingSpeak
 tsChannelID = 0;                    % Channel ID
 tsWriteKey  = 'XXXXXXXXXXXXXXXX';   % Write API Key
